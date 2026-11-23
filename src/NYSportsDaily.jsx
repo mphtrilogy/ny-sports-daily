@@ -884,7 +884,6 @@ function PlayerSpotlight() {
                 <div style={styles.tcardLinks}>
                   <a href={p.wiki} target="_blank" rel="noopener noreferrer" style={styles.tcardLink} onClick={e=>e.stopPropagation()}>📖 Wikipedia</a>
                   <a href={googleUrl(`${p.name} ${p.team} career stats`)} target="_blank" rel="noopener noreferrer" style={styles.tcardLink} onClick={e=>e.stopPropagation()}>🔍 Google</a>
-                  <a href={`https://www.amazon.com/s?k=${encodeURIComponent(p.name+" biography")}&tag=nysportsdaily-20`} target="_blank" rel="noopener noreferrer" style={styles.tcardLink} onClick={e=>e.stopPropagation()}>📚 Books</a>
                 </div>
               </div>
             </>
@@ -1419,11 +1418,10 @@ export default function NYSportsDaily() {
         {/* TAB NAV — Primary (desktop only) */}
         {!isMobile && <div style={{position:"relative"}}>
           <div style={styles.tabNav}>
-            {["SCORES","TV","STANDINGS","SCHEDULE","RECAP","NEWS","RADIO","SHOP"].map(tab => (
+            {["SCORES","TV","STANDINGS","SCHEDULE","RECAP","NEWS","RADIO"].map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab)}
-                style={{...styles.tabBtn, ...(activeTab===tab ? styles.tabBtnActive : {}),
-                  ...(tab==="SHOP" ? {color:"var(--accent-red)"} : {})}}>
-                {tab === "SHOP" ? "🛒 SHOP" : tab}
+                style={{...styles.tabBtn, ...(activeTab===tab ? styles.tabBtnActive : {})}}>
+                {tab}
               </button>
             ))}
             {/* ── MORE DROPDOWN (desktop) — replaces the old 13-button secondary row ── */}
@@ -1726,10 +1724,6 @@ export default function NYSportsDaily() {
         {activeTab === "PLAYROOM" && (
           <PlayroomTab myTeams={myTeams} />
         )}
-        {/* ──── SHOP TAB ──── */}
-        {activeTab === "SHOP" && (
-          <ShopTab />
-        )}
       </main>
 
       {/* ── MORNING DIGEST SIGNUP ── */}
@@ -1757,19 +1751,11 @@ export default function NYSportsDaily() {
           <a href="https://buymeacoffee.com/mhughes65v" target="_blank" rel="noopener noreferrer" style={styles.bmcBtn}>
             💿 Buy me a record
           </a>
-          <a href="https://www.amazon.com/s?k=new+york+sports&tag=nysportsdaily-20" target="_blank" rel="noopener noreferrer"
-            title="As an Amazon Associate, NY Sports Daily earns from qualifying purchases."
-            style={styles.bmcBtn}>
-            🛒 Shop NY Sports on Amazon
-          </a>
           <a href="https://www.instagram.com/nysportsdaily_com/" target="_blank" rel="noopener noreferrer" style={styles.bmcBtn}>
             📸 Follow on Instagram
           </a>
         </div>
         <p style={styles.bmcSub}>Enjoying NY Sports Daily? A coffee keeps the lights on!</p>
-        <p style={{margin:"10px 0 0", fontSize:9, color:"var(--muted)", letterSpacing:"0.02em", lineHeight:1.5, maxWidth:480}}>
-          As an Amazon Associate, NY Sports Daily earns from qualifying purchases made through Amazon links on this site, at no extra cost to you.
-        </p>
       </footer>
     </div>
     </DarkModeCtx.Provider>
@@ -1877,7 +1863,6 @@ export default function NYSportsDaily() {
               {tab:"RECAP",     icon:"🎬"},
               {tab:"NEWS",      icon:"📰"},
               {tab:"RADIO",     icon:"📻"},
-              {tab:"SHOP",      icon:"🛒"},
             ].map(({tab, icon}) => (
               <button key={tab}
                 onClick={() => { setActiveTab(tab); setDrawerOpen(false); }}
@@ -2995,7 +2980,7 @@ function getChannelURL(name) {
     MSGNETWORK:"https://www.msgnetworks.com/",
     PEACOCK: "https://www.peacocktv.com/sports",
     PARAMOUNT:"https://www.paramountplus.com/sports/",
-    PRIME:   "https://www.amazon.com/dp/B0BSGRDLPS?tag=nysportsdaily-20",
+    PRIME:   "https://www.amazon.com/dp/B0BSGRDLPS",
     APPLE:   "https://tv.apple.com/us/sports",
     APPLETV: "https://tv.apple.com/us/sports",
     MAX:     "https://www.max.com/sports",
@@ -4164,7 +4149,6 @@ function HistoryTab() {
                 <div style={styles.bioLinks}>
                   <a href={p.wiki} target="_blank" rel="noopener noreferrer" style={styles.histLink}>📖 Wikipedia</a>
                   <a href={googleUrl(`${p.name} ${p.team} career stats`)} target="_blank" rel="noopener noreferrer" style={styles.histLink}>🔍 Google</a>
-                  <a href={`https://www.amazon.com/s?k=${encodeURIComponent(p.name+" biography")}&tag=nysportsdaily-20`} target="_blank" rel="noopener noreferrer" style={styles.histLink}>📚 Books</a>
                 </div>
               </div>
             </div>
@@ -4518,36 +4502,6 @@ function SiteSearch({ query, onSelect }) {
     });
   });
 
-  // Search Shop categories inline
-  const SHOP_INLINE = [
-    { title:"Yankees gear jerseys", desc:"Pinstripes, hats, signed memorabilia", tab:"SHOP" },
-    { title:"Mets gear jerseys", desc:"Mets hats, throwbacks, Pete Alonso", tab:"SHOP" },
-    { title:"Jets gear jerseys", desc:"Gang green gear and throwbacks", tab:"SHOP" },
-    { title:"Giants gear jerseys", desc:"Big Blue — LT era throwbacks", tab:"SHOP" },
-    { title:"Knicks gear jerseys", desc:"MSG gear, Ewing throwbacks, Brunson", tab:"SHOP" },
-    { title:"Rangers gear jerseys hockey", desc:"Broadway Blues — 1994 champs gear", tab:"SHOP" },
-    { title:"Islanders dynasty jerseys", desc:"Bossy, Trottier, Potvin throwbacks", tab:"SHOP" },
-    { title:"Devils gear hockey", desc:"Brodeur, Stevens — NJ Devils shop", tab:"SHOP" },
-    { title:"vintage throwback jerseys", desc:"Classic NY team throwbacks — all teams", tab:"SHOP" },
-    { title:"signed memorabilia autograph", desc:"Authenticated NY sports autographs", tab:"SHOP" },
-    { title:"books NY sports history", desc:"NY sports books — history, biographies, coaching", tab:"SHOP" },
-    { title:"kids books children", desc:"NY sports books for the next generation", tab:"SHOP" },
-    { title:"yankee stadium tour tickets", desc:"Stadium tours and live game tickets", tab:"SHOP" },
-    { title:"madison square garden MSG tour", desc:"MSG Knicks Rangers tours", tab:"SHOP" },
-    { title:"Bethpage Black tee time golf", desc:"Play where Tiger won — public course", tab:"SHOP" },
-    { title:"bar signs home decor man cave", desc:"NY sports themed home and bar decor", tab:"SHOP" },
-  ];
-  SHOP_INLINE.forEach((s, i) => {
-    const text = `${s.title} ${s.desc} buy shop gear`.toLowerCase();
-    if (text.includes(q)) results.push({
-      type: "SHOP", icon: "🛒",
-      title: s.title,
-      sub: s.desc,
-      tab: "SHOP",
-      highlight: "",
-    });
-  });
-
   // Team shortcuts — searching a team name brings multiple relevant results
   const TEAM_MAP = [
     { keywords:["yankees","yankee","bronx","pinstripes"],                    team:"Yankees",   icon:"⚾", radio:"YES Network / WFAN 101.9", site:"yesnetwork.com" },
@@ -4605,7 +4559,6 @@ function SiteSearch({ query, onSelect }) {
     { keywords:["songs","walk up","walkup","music","walk-up"], tab:"SONGS", icon:"🎵", title:"Walk-Up Songs", sub:"Yankees, Mets walk-up music" },
     { keywords:["spin","facts","random","ny facts","spin wheel"], tab:"SPIN", icon:"🎰", title:"NY Spin Wheel", sub:"Random NY sports facts" },
     { keywords:["birthday","born today","born on this day"], tab:"BIRTHDAYS", icon:"🎂", title:"Birthdays Today", sub:"NY sports legends born today" },
-    { keywords:["shop","buy","gear","jersey","memorabilia","book"],           tab:"SHOP",      icon:"🛒", title:"Shop",                      sub:"NY sports gear, books, memorabilia" },
     { keywords:["radio","podcast","listen","wfan","espn radio"],              tab:"RADIO",     icon:"📻", title:"Radio & Podcasts",          sub:"NY sports radio and podcasts" },
     { keywords:["crossword","xword","puzzle","word"],                         tab:"XWORD",     icon:"✏️", title:"Crossword",                 sub:"NY sports crossword puzzle" },
     { keywords:["draft","pick","prospect","rookie","first round"],            tab:"STATS",     icon:"📋", title:"Draft History",             sub:"Greatest and worst picks for all NY teams" },
@@ -4643,7 +4596,6 @@ function SiteSearch({ query, onSelect }) {
     "MISERY INDEX":      "var(--accent-red)",
     "WALK-UP SONG":      "#a855f7",
     "FAN COMMUNITY":     "#f97316",
-    "SHOP":              "#22c55e",
     "DEEP DIVE":         "#f0b429",
   };
 
@@ -6985,257 +6937,6 @@ function RadioTab() {
           <span style={styles.radioArrow}>→</span>
         </a>
       ))}
-    </div>
-  );
-}
-
-function ShopTab() {
-  return (
-    <div style={styles.statsRoot}>
-      <div style={styles.stdHeader}>
-        <h2 style={styles.stdTitle}>🛒 NY SPORTS SHOP</h2>
-        <p style={styles.stdSub}>BOOKS · GEAR · SUPPORT THE SITE</p>
-      </div>
-      <div style={{padding:"10px 14px", background:"var(--bg-content)", borderLeft:"3px solid var(--accent-red)", marginBottom:20}}>
-        <p style={{margin:0, fontSize:12, color:"var(--muted)"}}>Curated NY sports books, gear and gifts. All Amazon links support nysportsdaily.com at no extra cost to you. 🙏</p>
-        <p style={{margin:"6px 0 0", fontSize:10, color:"var(--muted)"}}>As an Amazon Associate, NY Sports Daily earns from qualifying purchases.</p>
-      </div>
-
-      {/* Support */}
-      <div style={styles.stdDivisionHeader}>💿 SUPPORT NY SPORTS DAILY</div>
-      <div style={{display:"flex", gap:12, flexWrap:"wrap", marginBottom:20, paddingBottom:16, borderBottom:"1px solid var(--border)"}}>
-        <a href="https://buymeacoffee.com/mhughes65v" target="_blank" rel="noopener noreferrer"
-          style={{...styles.shopRow, flex:1, minWidth:200, background:"var(--border)", border:"1px solid var(--border)", textDecoration:"none"}}>
-          <span style={styles.shopEmoji}>💿</span>
-          <div style={styles.shopInfo}>
-            <span style={styles.shopTitle}>Buy me a record</span>
-            <span style={styles.shopDesc}>Keep nysportsdaily.com free — a record goes a long way!</span>
-          </div>
-          <span style={styles.shopBtn}>Support →</span>
-        </a>
-        <a href="https://www.amazon.com?tag=nysportsdaily-20" target="_blank" rel="noopener noreferrer"
-          style={{...styles.shopRow, flex:1, minWidth:200, background:"var(--border)", border:"1px solid var(--border)", textDecoration:"none"}}>
-          <span style={styles.shopEmoji}>🛒</span>
-          <div style={styles.shopInfo}>
-            <span style={styles.shopTitle}>Shop Amazon</span>
-            <span style={styles.shopDesc}>Start any Amazon shopping here — we earn a small commission on anything you buy at no extra cost to you!</span>
-          </div>
-          <span style={styles.shopBtn}>Shop →</span>
-        </a>
-      </div>
-
-      {/* Books — reuse from StatsTab data */}
-      <div style={styles.stdDivisionHeader}>📚 NY SPORTS BOOKS</div>
-      {[
-        { title:"The Yankee Years", author:"Joe Torre & Tom Verducci", tag:"yankee+years+torre+verducci", desc:"Inside the dynasty — 4 World Series from the manager's chair" },
-        { title:"Summer of '49", author:"David Halberstam", tag:"summer+of+49+halberstam+yankees", desc:"Yankees vs Red Sox — the greatest rivalry ever told" },
-        { title:"The Bad Guys Won", author:"Jeff Pearlman", tag:"bad+guys+won+1986+mets+pearlman", desc:"The wild story of the drug-fueled 1986 Mets champions" },
-        { title:"The Last Boy: Mickey Mantle", author:"Jane Leavy", tag:"last+boy+mickey+mantle+biography", desc:"The definitive Mantle biography — heroism, pain, greatness" },
-        { title:"Luckiest Man: Lou Gehrig", author:"Jonathan Eig", tag:"luckiest+man+lou+gehrig+biography", desc:"The Iron Horse's extraordinary life and tragic death" },
-        { title:"The Big Bam: Babe Ruth", author:"Leigh Montville", tag:"big+bam+babe+ruth+biography+montville", desc:"The definitive Ruth biography — from orphanage to legend" },
-        { title:"Namath: A Biography", author:"Mark Kriegel", tag:"namath+biography+kriegel+jets", desc:"Broadway Joe and the greatest upset in Super Bowl history" },
-        { title:"When the Garden Was Eden", author:"Harvey Araton", tag:"when+garden+was+eden+knicks+araton", desc:"The legendary Knicks of the early 70s — Reed, Frazier, Bradley" },
-        { title:"Blood on the Ice", author:"Gare Joyce", tag:"rangers+messier+1994+stanley+cup+blood+ice", desc:"The Rangers 1994 championship run — 54 years of drought ended" },
-        { title:"Four on the Floor: Islanders Dynasty", author:"Various", tag:"new+york+islanders+dynasty+four+cups", desc:"The story of 4 consecutive Stanley Cups" },
-        { title:"Pinstripe Empire", author:"Marty Appel", tag:"pinstripe+empire+yankees+history+appel", desc:"The complete history of the New York Yankees from 1903 on" },
-        { title:"The Miracle Mets", author:"Stanley Cohen", tag:"miracle+mets+1969+cohen", desc:"The complete story of the 1969 Amazin' Mets championship" },
-        { title:"Doc: A Memoir", author:"Dwight Gooden", tag:"doc+memoir+dwight+gooden", desc:"Gooden's raw honest account of rise and fall" },
-        { title:"LT: Over the Edge", author:"Lawrence Taylor", tag:"lawrence+taylor+LT+autobiography", desc:"LT's brutal honest autobiography — greatness and survival" },
-        { title:"Yogi: A Life Behind the Mask", author:"Jon Pessah", tag:"yogi+berra+biography+pessah", desc:"The definitive biography of baseball's greatest character" },
-        { title:"The Bronx is Burning", author:"Jonathan Mahler", tag:"bronx+is+burning+1977+yankees+book", desc:"1977 NYC, Billy Martin, Reggie and the summer that defined an era" },
-        { title:"Joe DiMaggio: The Hero's Life", author:"Richard Ben Cramer", tag:"joe+dimaggio+hero+life+cramer", desc:"The real DiMaggio behind the myth" },
-        { title:"Mariano Rivera: The Closer", author:"Mariano Rivera", tag:"mariano+rivera+closer+autobiography", desc:"Mo's own story — the greatest closer in baseball history" },
-        { title:"Steinbrenner", author:"Bill Madden", tag:"steinbrenner+biography+bill+madden", desc:"The complete biography of The Boss" },
-        { title:"The Boys of Summer", author:"Roger Kahn", tag:"boys+of+summer+roger+kahn+dodgers", desc:"The greatest sports book ever written — Brooklyn Dodgers" },
-        { title:"Mike Bossy: The Boss", author:"Mike Bossy", tag:"mike+bossy+islanders+autobiography", desc:"The greatest pure goal scorer tells his own story" },
-        { title:"When You Play the Game of Life", author:"Derek Jeter", tag:"derek+jeter+life+you+imagine", desc:"The Captain's own story from childhood to the major leagues" },
-        { title:"Denis Potvin: Power On Ice", author:"Denis Potvin", tag:"denis+potvin+islanders+autobiography", desc:"The Islanders captain — broke Orr's record, won 4 Cups" },
-        { title:"Parcells: A Football Life", author:"Bill Parcells", tag:"bill+parcells+football+life+biography", desc:"The Big Tuna's coaching career from Giants to beyond" },
-        { title:"The House That Ruth Built", author:"Robert Weintraub", tag:"house+ruth+built+yankee+stadium+history", desc:"The story of the original Yankee Stadium" },
-        { title:"Ball Four", author:"Jim Bouton", tag:"ball+four+jim+bouton+yankees", desc:"The Yankees pitcher's diary that blew the lid off baseball" },
-        { title:"42: The Jackie Robinson Story", author:"Various", tag:"jackie+robinson+42+biography", desc:"Baseball's greatest moment — Brooklyn, courage, breaking barriers" },
-        { title:"I Can't Wait Until Tomorrow", author:"Joe Namath", tag:"namath+cant+wait+tomorrow+autobiography", desc:"Namath's own tell-all — one of sports' greatest memoirs" },
-      ].map((b, i) => (
-        <a key={i} href={`https://www.amazon.com/s?k=${encodeURIComponent(b.tag)}&tag=nysportsdaily-20`}
-          target="_blank" rel="noopener noreferrer"
-          style={{...styles.shopRow, ...(i%2===0?{}:{background:"var(--bg-content)"})}}>
-          <span style={styles.shopEmoji}>📖</span>
-          <div style={styles.shopInfo}>
-            <span style={styles.shopTitle}>{b.title}</span>
-            <span style={styles.shopAuthor}>{b.author}</span>
-            <span style={styles.shopDesc}>{b.desc}</span>
-          </div>
-          <span style={styles.shopBtn}>Shop →</span>
-        </a>
-      ))}
-
-      {/* Gear */}
-      <div style={{...styles.stdDivisionHeader, marginTop:24}}>👕 NY SPORTS GEAR</div>
-      {[
-        { title:"New York Yankees Gear", tag:"new+york+yankees+jersey+gear+official", desc:"Official Yankees jerseys, hats, merchandise" },
-        { title:"New York Mets Gear", tag:"new+york+mets+jersey+gear+official", desc:"Official Mets jerseys, hats, merchandise" },
-        { title:"New York Knicks Gear", tag:"new+york+knicks+jersey+gear+nba", desc:"Official Knicks jerseys and merchandise" },
-        { title:"NY Rangers Gear", tag:"new+york+rangers+jersey+gear+nhl", desc:"Official Rangers jerseys and hockey gear" },
-        { title:"NY Giants Gear", tag:"new+york+giants+jersey+gear+nfl", desc:"Official Giants jerseys and NFL merchandise" },
-        { title:"NY Jets Gear", tag:"new+york+jets+jersey+gear+nfl", desc:"Official Jets jerseys and NFL merchandise" },
-        { title:"NY Islanders Gear", tag:"new+york+islanders+jersey+gear+nhl", desc:"Official Islanders jerseys and hockey gear" },
-        { title:"NJ Devils Gear", tag:"new+jersey+devils+jersey+gear+nhl", desc:"Official Devils jerseys and hockey gear" },
-        { title:"NY Liberty Gear",    tag:"new+york+liberty+wnba+jersey+gear",    desc:"Official Liberty jerseys and WNBA gear — defending champions!" },
-        { title:"Brooklyn Nets Gear", tag:"brooklyn+nets+jersey+gear+nba",         desc:"Official Nets jerseys and NBA merchandise" },
-        { title:"NYCFC Gear",         tag:"nycfc+soccer+jersey+gear+official",     desc:"Official NYCFC jerseys, scarves and MLS merchandise" },
-        { title:"NJ Red Bulls Gear",  tag:"new+york+red+bulls+soccer+jersey",      desc:"Official Red Bulls jerseys and MLS gear" },
-        { title:"Gotham FC Gear",     tag:"gotham+fc+nwsl+jersey+gear",            desc:"Official Gotham FC jerseys — 2x NWSL champions" },
-      ].map((g, i) => (
-        <a key={i} href={`https://www.amazon.com/s?k=${encodeURIComponent(g.tag)}&tag=nysportsdaily-20`}
-          target="_blank" rel="noopener noreferrer"
-          style={{...styles.shopRow, ...(i%2===0?{}:{background:"var(--bg-content)"})}}>
-          <span style={styles.shopEmoji}>👕</span>
-          <div style={styles.shopInfo}>
-            <span style={styles.shopTitle}>{g.title}</span>
-            <span style={styles.shopDesc}>{g.desc}</span>
-          </div>
-          <span style={styles.shopBtn}>Shop →</span>
-        </a>
-      ))}
-
-      {/* Vintage Jerseys */}
-      <div style={{...styles.stdDivisionHeader, marginTop:20}}>🏆 VINTAGE & THROWBACK JERSEYS</div>
-      {[
-        { title:"Vintage Yankees Jerseys", tag:"new+york+yankees+vintage+throwback+jersey", desc:"Classic pinstripes — Mantle, Jeter, Ruth throwbacks" },
-        { title:"Vintage Mets Jerseys", tag:"new+york+mets+vintage+throwback+jersey", desc:"1969 Miracle Mets, 1986 championship throwbacks" },
-        { title:"Vintage Knicks Jerseys", tag:"new+york+knicks+vintage+throwback+jersey", desc:"Reed, Frazier, Ewing 70s classic Knicks jerseys" },
-        { title:"Islanders Dynasty Jerseys", tag:"new+york+islanders+vintage+throwback+jersey+dynasty", desc:"1980s dynasty throwbacks — Bossy, Trottier, Potvin" },
-        { title:"Vintage Rangers Jerseys", tag:"new+york+rangers+vintage+throwback+jersey", desc:"Classic Broadway Blue — Messier, Leetch, Gilbert" },
-        { title:"Vintage Jets Jerseys", tag:"new+york+jets+vintage+throwback+jersey+namath", desc:"Broadway Joe era and Gang Green throwbacks" },
-        { title:"Vintage Giants Jerseys", tag:"new+york+giants+vintage+throwback+jersey+LT", desc:"LT era and classic Big Blue throwbacks" },
-      ].map((v, i) => (
-        <a key={i} href={`https://www.amazon.com/s?k=${encodeURIComponent(v.tag)}&tag=nysportsdaily-20`}
-          target="_blank" rel="noopener noreferrer"
-          style={{...styles.shopRow, ...(i%2===0?{}:{background:"var(--bg-content)"})}}>
-          <span style={styles.shopEmoji}>🏆</span>
-          <div style={styles.shopInfo}>
-            <span style={styles.shopTitle}>{v.title}</span>
-            <span style={styles.shopDesc}>{v.desc}</span>
-          </div>
-          <span style={styles.shopBtn}>Shop →</span>
-        </a>
-      ))}
-
-      {/* Memorabilia */}
-      <div style={{...styles.stdDivisionHeader, marginTop:20}}>✍️ AUTOGRAPHS & MEMORABILIA</div>
-      {[
-        { title:"Signed Derek Jeter Items", tag:"derek+jeter+autograph+signed+baseball", desc:"Authenticated Jeter autographs — baseballs, photos, bats" },
-        { title:"Joe Namath Autographed Items", tag:"joe+namath+autograph+signed+football", desc:"Broadway Joe signed helmets, footballs, photos" },
-        { title:"Yankees Memorabilia", tag:"new+york+yankees+memorabilia+autograph+signed", desc:"Signed Yankees items — frames, display pieces" },
-        { title:"Mets Memorabilia", tag:"new+york+mets+memorabilia+autograph+signed", desc:"Authentic Mets signed memorabilia" },
-        { title:"NY Sports Framed Art", tag:"new+york+sports+framed+photo+art+print", desc:"Stadium photos, championship prints, framed art" },
-      ].map((m, i) => (
-        <a key={i} href={`https://www.amazon.com/s?k=${encodeURIComponent(m.tag)}&tag=nysportsdaily-20`}
-          target="_blank" rel="noopener noreferrer"
-          style={{...styles.shopRow, ...(i%2===0?{}:{background:"var(--bg-content)"})}}>
-          <span style={styles.shopEmoji}>✍️</span>
-          <div style={styles.shopInfo}>
-            <span style={styles.shopTitle}>{m.title}</span>
-            <span style={styles.shopDesc}>{m.desc}</span>
-          </div>
-          <span style={styles.shopBtn}>Shop →</span>
-        </a>
-      ))}
-
-      {/* Home Decor */}
-      <div style={{...styles.stdDivisionHeader, marginTop:20}}>🏠 HOME DECOR & BAR SIGNS</div>
-      {[
-        { title:"Yankees Man Cave Signs", tag:"new+york+yankees+man+cave+bar+sign+decor", desc:"Yankee Stadium bar signs, neon, sports room decor" },
-        { title:"Mets Home Decor", tag:"new+york+mets+home+decor+sign+bar", desc:"Queens sports room essentials — pillows, flags, signs" },
-        { title:"Knicks Bar Signs", tag:"new+york+knicks+bar+sign+decor+man+cave", desc:"MSG-style Knicks bar and game room decor" },
-        { title:"Rangers Hockey Decor", tag:"new+york+rangers+hockey+bar+sign+decor", desc:"Rangers puck holders, banners, bar signs" },
-        { title:"NY Sports Barware", tag:"new+york+sports+pint+glass+mug+barware", desc:"Pint glasses, mugs, bottle openers for game day" },
-        { title:"Stadium Blueprint Art", tag:"yankee+stadium+shea+stadium+blueprint+art+print", desc:"Architect blueprints of Yankee Stadium, MSG, Shea — incredible wall art" },
-      ].map((d, i) => (
-        <a key={i} href={`https://www.amazon.com/s?k=${encodeURIComponent(d.tag)}&tag=nysportsdaily-20`}
-          target="_blank" rel="noopener noreferrer"
-          style={{...styles.shopRow, ...(i%2===0?{}:{background:"var(--bg-content)"})}}>
-          <span style={styles.shopEmoji}>🏠</span>
-          <div style={styles.shopInfo}>
-            <span style={styles.shopTitle}>{d.title}</span>
-            <span style={styles.shopDesc}>{d.desc}</span>
-          </div>
-          <span style={styles.shopBtn}>Shop →</span>
-        </a>
-      ))}
-
-      {/* Kids Books */}
-      <div style={{...styles.stdDivisionHeader, marginTop:20}}>👦 KIDS SPORTS BOOKS — FOR THE NEXT GENERATION</div>
-      {[
-        { title:"Derek Jeter's Little League Series", tag:"derek+jeter+little+league+book+kids", desc:"Jeter's children's book series — perfect for young fans" },
-        { title:"R is for Rangers", tag:"new+york+rangers+hockey+kids+book", desc:"Alphabet books and kids guides for young Rangers fans" },
-        { title:"Yankees Kids Books", tag:"new+york+yankees+kids+childrens+book+baseball", desc:"Children's books about the Yankees — Mantle, Ruth, Jeter" },
-        { title:"Amazing Athletes Baseball", tag:"baseball+amazing+athletes+kids+book", desc:"Kids sports biographies — perfect for grandkids" },
-        { title:"Mets Kids Books", tag:"new+york+mets+kids+childrens+book", desc:"Books for young Mets fans — learn the history" },
-        { title:"NFL for Kids", tag:"football+nfl+kids+childrens+book+giants+jets", desc:"Giants and Jets books for the little ones" },
-      ].map((k, i) => (
-        <a key={i} href={`https://www.amazon.com/s?k=${encodeURIComponent(k.tag)}&tag=nysportsdaily-20`}
-          target="_blank" rel="noopener noreferrer"
-          style={{...styles.shopRow, ...(i%2===0?{}:{background:"var(--bg-content)"})}}>
-          <span style={styles.shopEmoji}>👦</span>
-          <div style={styles.shopInfo}>
-            <span style={styles.shopTitle}>{k.title}</span>
-            <span style={styles.shopDesc}>{k.desc}</span>
-          </div>
-          <span style={styles.shopBtn}>Shop →</span>
-        </a>
-      ))}
-
-      {/* Stadium Experiences */}
-      <div style={{...styles.stdDivisionHeader, marginTop:20}}>🏟️ STADIUM TOURS & LIVE EXPERIENCES</div>
-      {[
-        { name:"Yankee Stadium Tours",   url:"https://www.mlb.com/yankees/ballpark/tours",                         desc:"Behind-the-scenes tours of The Bronx — Monument Park, dugout, press box" },
-        { name:"Citi Field Tours",       url:"https://www.mlb.com/mets/ballpark/tours",                           desc:"Mets stadium tours — field access, clubhouse, history exhibit" },
-        { name:"Madison Square Garden", url:"https://www.thegarden.com/venue/guided-tours.html",                  desc:"The World's Most Famous Arena — Knicks and Rangers tours" },
-        { name:"MetLife Stadium Tours",  url:"https://www.metlifestadium.com/the-stadium/tours",                  desc:"Giants/Jets stadium — Super Bowl XLVIII venue tours" },
-        { name:"UBS Arena Tours",        url:"https://www.ubsarena.com",                                           desc:"Brand new Islanders arena at Belmont Park — stunning facility" },
-        { name:"StubHub — NY Sports",    url:"https://www.stubhub.com/new-york-teams-tickets",                    desc:"Get tickets to any NY game — Yankees, Mets, Knicks, Rangers and more" },
-        { name:"SeatGeek — NY Sports",   url:"https://seatgeek.com/new-york-sports-tickets",                     desc:"Best seats finder — compare prices across all NY venues" },
-      ].map((s, i) => (
-        <a key={i} href={s.url} target="_blank" rel="noopener noreferrer"
-          style={{...styles.shopRow, ...(i%2===0?{}:{background:"var(--bg-content)"})}}>
-          <span style={styles.shopEmoji}>🏟️</span>
-          <div style={styles.shopInfo}>
-            <span style={styles.shopTitle}>{s.name}</span>
-            <span style={styles.shopDesc}>{s.desc}</span>
-          </div>
-          <span style={styles.shopBtn}>Visit →</span>
-        </a>
-      ))}
-
-      {/* Best Sports Bars */}
-      <div style={{...styles.stdDivisionHeader, marginTop:20}}>🍺 BEST NY SPORTS BARS BY TEAM</div>
-      {[
-        { name:"Nevada Smiths (Soccer)",   area:"Manhattan · E Village", desc:"NYC's best soccer bar — all NY soccer teams and international" },
-        { name:"Foley's NY Pub",           area:"Manhattan · Midtown",   desc:"Baseball shrine — Yankees and Mets memorabilia covering every inch" },
-        { name:"Brother Jimmy's",          area:"Manhattan · Multiple",  desc:"Known for Jets and Giants crowds — all NFL, great game day atmosphere" },
-        { name:"Professor Thom's",         area:"Manhattan · E Village", desc:"Red Sox bar that gets louder when the Yankees win" },
-        { name:"Standings Bar",            area:"Manhattan · Lower East", desc:"Sports bar known for hockey — Rangers watch parties" },
-        { name:"McSorley's Old Ale House", area:"Manhattan · E Village", desc:"Historic NY bar — beloved by all NY sports fans for decades" },
-        { name:"Legends NYC",              area:"Manhattan · Hell's Kitchen", desc:"Yankees-themed bar right in Times Square area" },
-        { name:"The Irish Exit",           area:"Brooklyn",              desc:"Nets and Brooklyn-centric sports bar" },
-      ].map((b, i) => (
-        <a key={i} href={`https://www.google.com/search?q=${encodeURIComponent(b.name + " " + b.area + " sports bar")}`}
-          target="_blank" rel="noopener noreferrer"
-          style={{...styles.shopRow, ...(i%2===0?{}:{background:"var(--bg-content)"})}}>
-          <span style={styles.shopEmoji}>🍺</span>
-          <div style={styles.shopInfo}>
-            <span style={styles.shopTitle}>{b.name}</span>
-            <span style={styles.shopAuthor}>{b.area}</span>
-            <span style={styles.shopDesc}>{b.desc}</span>
-          </div>
-          <span style={styles.shopBtn}>Find →</span>
-        </a>
-      ))}
-
-      <div style={{marginTop:20, padding:"12px 14px", background:"var(--bg-content)", fontSize:10, color:"var(--muted)"}}>
-        As an Amazon Associate, NY Sports Daily earns from qualifying purchases at no extra cost to you. Bar recommendations are independent — no paid placement.
-      </div>
     </div>
   );
 }
