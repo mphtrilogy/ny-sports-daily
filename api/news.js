@@ -94,6 +94,7 @@ export default async function handler(req, res) {
     { url:"https://nypost.com/tag/new-york-rangers/feed/",   team:"Rangers",   src:"NY Post" },
     { url:"https://nypost.com/tag/new-york-islanders/feed/", team:"Islanders", src:"NY Post" },
     { url:"https://nypost.com/tag/new-jersey-devils/feed/",  team:"Devils",    src:"NY Post" },
+    { url:"https://nypost.com/tag/new-york-sirens/feed/",   team:"Sirens",    src:"NY Post" },
   ];
 
   const OTHER = [
@@ -116,6 +117,8 @@ export default async function handler(req, res) {
     { url:"https://news.google.com/rss/search?q=%22new+york+islanders%22&hl=en-US&gl=US&ceid=US:en",   team:"Islanders" },
     { url:"https://news.google.com/rss/search?q=%22new+jersey+devils%22+nhl&hl=en-US&gl=US&ceid=US:en",team:"Devils"    },
     { url:"https://news.google.com/rss/search?q=%22new+york+liberty%22+wnba&hl=en-US&gl=US&ceid=US:en",team:"Liberty"   },
+    { url:"https://news.google.com/rss/search?q=%22new+york+sirens%22&hl=en-US&gl=US&ceid=US:en",             team:"Sirens"    },
+    { url:"https://news.google.com/rss/search?q=%22ny+sirens%22+pwhl&hl=en-US&gl=US&ceid=US:en",              team:"Sirens"    },
   ];
 
   // ── FETCH ─────────────────────────────────────────────────────────────────
