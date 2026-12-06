@@ -93,6 +93,7 @@ const SPORT_ENDPOINTS = [
   { sport: "soccer",   league: "usa.1",     label: "MLS"  },
   { sport: "basketball", league: "wnba",   label: "WNBA" },
   { sport: "soccer",     league: "usa.nwsl",   label: "NWSL" },
+  { sport: "hockey",     league: "pwhl",       label: "PWHL", custom: true },   // PWHL comes from /api/pwhl (HockeyTech), not ESPN
 ];
 
 // ─── ESPN NEWS TEAMS ──────────────────────────────────────────────────────
@@ -217,7 +218,7 @@ function getLast7Days() {
 async function fetchESPNScores(date) {
   const dateStr = formatESPNDate(date);
   const results = [];
-  await Promise.all(SPORT_ENDPOINTS.map(async ({ sport, league, label }) => {
+  await Promise.all(SPORT_ENDPOINTS.filter(e => !e.custom).map(async ({ sport, league, label }) => {
     try {
       const url = `https://site.api.espn.com/apis/site/v2/sports/${sport}/${league}/scoreboard?dates=${dateStr}`;
       const res = await fetch(url);
@@ -262,6 +263,37 @@ async function fetchESPNScores(date) {
       });
     } catch(e) { /* silently skip failed leagues */ }
   }));
+  // ── PWHL (New York Sirens etc.) — from our /api/pwhl proxy to the league's HockeyTech feed ──
+  try {
+    const pr = await fetch(`/api/pwhl?date=${dateStr}`);
+    const pj = await pr.json();
+    (pj.games || []).forEach(g => {
+      const gd = g.iso ? new Date(g.iso) : null;
+      const gt = gd ? gd.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit", timeZoneName:"short" }) : null;
+      const state = g.status === 1 ? "pre" : g.status === 4 ? "post" : "in";
+      const isSirens = String(g.homeId) === "4" || String(g.awayId) === "4";
+      results.push({
+        id: `pwhl-${g.id}`,
+        sport: "PWHL",
+        homeTeam: g.homeFull || g.homeName,
+        awayTeam: g.awayFull || g.awayName,
+        homeScore: state === "pre" ? "-" : g.homeGoals,
+        awayScore: state === "pre" ? "-" : g.awayGoals,
+        homeColor: "var(--muted)",
+        awayColor: "var(--muted)",
+        homeLogo: g.homeLogo,
+        awayLogo: g.awayLogo,
+        statusState: state,
+        statusDesc: state === "in" ? `${g.period || ""} ${g.clock || ""}`.trim() : (g.statusText || ""),
+        isNY: isSirens,
+        headline: `${g.awayName} @ ${g.homeName}`,
+        venue: g.venue || "",
+        broadcasts: [],
+        gameTime: gt,
+        gameDate: gd,
+      });
+    });
+  } catch(e) { /* PWHL feed unavailable — skip */ }
   return results;
 }
 
