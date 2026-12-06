@@ -407,6 +407,25 @@ async function fetchNYSchedule() {
       });
     } catch(e) {}
   }));
+  // Sirens (PWHL) — from our /api/pwhl proxy to the league's HockeyTech feed
+  try {
+    const pr = await fetch("/api/pwhl?mode=schedule");
+    const pj = await pr.json();
+    (pj.games || []).slice(0, 5).forEach(g => {
+      results.push({
+        team: "Sirens",
+        sport: "PWHL",
+        date: new Date(g.iso),
+        homeTeam: g.homeFull || g.homeName,
+        awayTeam: g.awayFull || g.awayName,
+        homeLogo: g.homeLogo,
+        awayLogo: g.awayLogo,
+        venue: g.venue || "",
+        broadcasts: [],
+        isHome: String(g.homeId) === "4",
+      });
+    });
+  } catch(e) {}
   return results.sort((a,b) => a.date - b.date);
 }
 
@@ -4721,7 +4740,7 @@ function RecapTab({ scores }) {
     } catch(e) {}
   }
 
-  const NY_NAMES = ["yankees","mets","jets","giants","knicks","nets","rangers","islanders","devils","liberty","nycfc","gotham","red bulls"];
+  const NY_NAMES = ["yankees","mets","jets","giants","knicks","nets","rangers","islanders","devils","liberty","sirens","nycfc","gotham","red bulls"];
 
   const yesterdayNYGames = yesterdayScores.filter(s => {
     const teams = `${s.homeTeam||""} ${s.awayTeam||""}`.toLowerCase();
@@ -4740,6 +4759,7 @@ function RecapTab({ scores }) {
     {name:"Islanders", keywords:"NY Islanders highlights",      color:"#00539B", emoji:"🏒", espn:"https://www.espn.com/nhl/team/_/name/nyi"},
     {name:"Devils",    keywords:"New Jersey Devils highlights", color:"#CE1126", emoji:"🏒", espn:"https://www.espn.com/nhl/team/_/name/njd"},
     {name:"Liberty",   keywords:"New York Liberty highlights",  color:"#007A5E", emoji:"🏀", espn:"https://www.espn.com/wnba/team/_/name/ny"},
+    {name:"Sirens",    keywords:"New York Sirens PWHL highlights", color:"#1B6F8A", emoji:"🏒", espn:"https://www.thepwhl.com/en/schedule"},
     {name:"Jets",      keywords:"New York Jets highlights",     color:"#125740", emoji:"🏈", espn:"https://www.espn.com/nfl/team/_/name/nyj"},
     {name:"Giants",    keywords:"New York Giants highlights",   color:"#0B2265", emoji:"🏈", espn:"https://www.espn.com/nfl/team/_/name/nyg"},
   ];
@@ -7008,6 +7028,54 @@ function RadioTab() {
   );
 }
 
+// PWHL standings (New York Sirens) — from /api/pwhl?mode=standings (league's HockeyTech feed)
+function PwhlStandings() {
+  const [confs, setConfs]   = useState(null);
+  useEffect(() => {
+    fetch("/api/pwhl?mode=standings").then(r => r.json()).then(d => setConfs(d.conferences || [])).catch(() => setConfs([]));
+  }, []);
+  const th = { padding:"6px 8px", fontSize:9, letterSpacing:".08em", color:"var(--muted)", textAlign:"center", fontWeight:700 };
+  const td = { padding:"8px 8px", fontSize:12, textAlign:"center", color:"var(--ink)" };
+  if (confs === null) return <div style={{padding:20, color:"var(--muted)", fontSize:12}}>Loading PWHL standings…</div>;
+  if (!confs.length) return <div style={{padding:20, color:"var(--muted)", fontSize:12}}>PWHL standings are unavailable right now.</div>;
+  return (
+    <div>
+      {confs.map(c => (
+        <div key={c.name} style={{marginBottom:20}}>
+          <div style={{fontSize:11, letterSpacing:".12em", color:"var(--accent-red)", fontWeight:900, margin:"6px 0", textTransform:"uppercase"}}>🏒 {c.name}</div>
+          <div style={{overflowX:"auto"}}>
+            <table style={{width:"100%", borderCollapse:"collapse"}}>
+              <thead>
+                <tr style={{borderBottom:"1px solid var(--border)"}}>
+                  <th style={th}>#</th><th style={{...th, textAlign:"left"}}>TEAM</th>
+                  {["GP","RW","OTW","OTL","L","PTS","GF","GA","STK"].map(h => <th key={h} style={th}>{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {c.teams.map(t => {
+                  const ny = String(t.id) === "4";
+                  return (
+                    <tr key={t.id} style={{borderBottom:"1px solid var(--border)", background: ny ? "rgba(27,111,138,.18)" : "transparent", borderLeft: ny ? "3px solid #1B6F8A" : "3px solid transparent"}}>
+                      <td style={td}>{t.rank}</td>
+                      <td style={{...td, textAlign:"left", fontWeight: ny ? 900 : 400, fontFamily:"'Georgia',serif"}}>
+                        <img src={`https://assets.leaguestat.com/pwhl/logos/50x50/${t.id}.png`} alt="" style={{width:22, height:22, objectFit:"contain", verticalAlign:"middle", marginRight:8}} onError={e => e.target.style.display = "none"}/>
+                        {t.name}
+                      </td>
+                      <td style={td}>{t.gp}</td><td style={td}>{t.rw}</td><td style={td}>{t.otw}</td><td style={td}>{t.otl}</td><td style={td}>{t.l}</td>
+                      <td style={{...td, fontWeight:900}}>{t.pts}</td><td style={td}>{t.gf}</td><td style={td}>{t.ga}</td><td style={td}>{t.stk || "—"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+      <div style={{fontSize:10, color:"var(--muted)", marginTop:4}}>Points: 3 for a regulation win, 2 for an OT/shootout win, 1 for an OT/shootout loss. Official statistics from the PWHL.</div>
+    </div>
+  );
+}
+
 function StandingsTab({ standings, loading }) {
   const [sport, setSport]       = useState("MLB");
   const [view, setView]         = useState("DIVISION");
@@ -7032,7 +7100,7 @@ function StandingsTab({ standings, loading }) {
     NFL:  { sport:"football",   league:"nfl",  emoji:"🏈", divWinners:4, wcSpots:3, label:"NFL",  espnUrl:"nfl" },
     WNBA: { sport:"basketball", league:"wnba", emoji:"🏀", divWinners:0, wcSpots:8, label:"WNBA", espnUrl:"wnba" },
   };
-  const cfg = CFG[sport];
+  const cfg = CFG[sport] || CFG.MLB;   // PWHL has no ESPN config — it renders PwhlStandings instead
 
   function sortFn(a, b) {
     if (sport === "NHL") return b.pts - a.pts || b.w - a.w;
@@ -7042,6 +7110,7 @@ function StandingsTab({ standings, loading }) {
   }
 
   useEffect(() => {
+    if (sport === "PWHL") return;   // PWHL uses its own feed
     async function load() {
       setFetching(true);
       setConfData({});
@@ -7282,6 +7351,24 @@ function StandingsTab({ standings, loading }) {
     );
   }
 
+  if (sport === "PWHL") return (
+    <div style={styles.stdRoot}>
+      <div style={styles.stdHeader}>
+        <h2 style={styles.stdTitle}>📊 STANDINGS & PLAYOFF TRACKER</h2>
+        <p style={styles.stdSub}>PWHL · EASTERN & WESTERN CONFERENCE</p>
+      </div>
+      <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:10}}>
+        {[...Object.keys(CFG), "PWHL"].map(s => (
+          <button key={s} onClick={()=>{setSport(s);setView("DIVISION");}}
+            style={{...styles.filterBtn,...(sport===s?styles.filterBtnActive:{}),fontSize:11,padding:"5px 14px"}}>
+            {s==="PWHL" ? "🏒" : CFG[s].emoji} {s}
+          </button>
+        ))}
+      </div>
+      <PwhlStandings />
+    </div>
+  );
+
   return (
     <div style={styles.stdRoot}>
       <div style={styles.stdHeader}>
@@ -7328,10 +7415,10 @@ function StandingsTab({ standings, loading }) {
 
       {/* Sport tabs */}
       <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:10}}>
-        {Object.keys(CFG).map(s => (
+        {[...Object.keys(CFG), "PWHL"].map(s => (
           <button key={s} onClick={()=>{setSport(s);setView("DIVISION");}}
             style={{...styles.filterBtn,...(sport===s?styles.filterBtnActive:{}),fontSize:11,padding:"5px 14px"}}>
-            {CFG[s].emoji} {s}
+            {s==="PWHL" ? "🏒" : CFG[s].emoji} {s}
           </button>
         ))}
       </div>
@@ -7482,7 +7569,7 @@ function StandingsTab({ standings, loading }) {
 // ─── SCHEDULE COMPONENT ───────────────────────────────────────────────────
 function ScheduleTab({ schedule, loading }) {
   const [activeTeam, setActiveTeam] = useState("ALL");
-  const teams = ["ALL","Yankees","Mets","Jets","Giants","Knicks","Nets","Rangers","Islanders","NJ Devils","Liberty","Gotham FC","NYCFC"];
+  const teams = ["ALL","Yankees","Mets","Jets","Giants","Knicks","Nets","Rangers","Islanders","NJ Devils","Liberty","Sirens","Gotham FC","NYCFC"];
 
   const filtered = schedule.filter(g => activeTeam === "ALL" || g.team === activeTeam);
 
@@ -7501,7 +7588,7 @@ function ScheduleTab({ schedule, loading }) {
     grouped[key].push(g);
   });
 
-  const SPORT_ICONS_SCH = { nfl:"🏈", mlb:"⚾", nba:"🏀", nhl:"🏒", wnba:"🏀", "usa.1":"⚽", "usa.nwsl":"⚽", nwsl:"⚽" };
+  const SPORT_ICONS_SCH = { nfl:"🏈", mlb:"⚾", nba:"🏀", nhl:"🏒", pwhl:"🏒", wnba:"🏀", "usa.1":"⚽", "usa.nwsl":"⚽", nwsl:"⚽" };
 
   return (
     <div style={styles.schRoot}>
