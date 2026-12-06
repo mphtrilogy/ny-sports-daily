@@ -19,13 +19,13 @@ export default async function handler(req, res) {
   }
 
   try {
-    const sbRes = await fetch(SUPABASE_URL + '/rest/v1/ny_subscribers', {
+    const sbRes = await fetch(SUPABASE_URL + '/rest/v1/ny_subscribers?on_conflict=email', {
       method: 'POST',
       headers: {
         'Content-Type':  'application/json',
         'apikey':        SUPABASE_KEY,
         'Authorization': 'Bearer ' + SUPABASE_KEY,
-        'Prefer':        'return=minimal',
+        'Prefer':        'resolution=merge-duplicates,return=minimal',
       },
       body: JSON.stringify({
         email:     email.toLowerCase().trim(),
