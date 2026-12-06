@@ -12951,7 +12951,7 @@ function NYPlayoffWidget({ myTeams }) {
 function DigestSignup() {
   const NY_TEAMS_LIST = [
     "Yankees","Mets","Knicks","Nets","Rangers","Islanders",
-    "Devils","Giants","Jets","Liberty","NYCFC","Red Bulls",
+    "Devils","Giants","Jets","Liberty","Sirens","NYCFC","Red Bulls",
   ];
 
   const [name, setName]         = useState("");
