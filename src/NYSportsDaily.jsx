@@ -1834,6 +1834,7 @@ export default function NYSportsDaily() {
         title="📧 Manage Your Newsletter Teams"
         subtitle={manageStatus || ("Pick the teams for your daily email (" + manageEmail + "). Pick none to get all NY teams.")}
         saveLabel="Save Newsletter Teams"
+        theme={darkMode ? "dark" : "light"}
         onSave={(teams) => {
           const toName = id => id === "RedBulls" ? "Red Bulls" : id;
           fetch("/api/manage-teams", { method:"POST", headers:{ "Content-Type":"application/json" },
@@ -1846,6 +1847,7 @@ export default function NYSportsDaily() {
     )}
     {myTeamsModal && (
       <MyTeamsModal
+        theme={darkMode ? "dark" : "light"}
         pending={myTeamsPending}
         setPending={setMyTeamsPending}
         onSave={(teams) => {
@@ -2161,14 +2163,14 @@ const MY_TEAMS_SPORTS = [
   { label:"⚽ Soccer",           teams:[{id:"NYCFC",name:"NYCFC"},{id:"RedBulls",name:"Red Bulls"},{id:"Gotham",name:"Gotham FC"}] },
 ];
 
-function MyTeamsModal({ pending, setPending, onSave, onClose, title = "⭐ Pick Your Favorite Teams", subtitle = "Your teams float to the top of scores and news. Saved to your browser.", saveLabel = "Save My Teams" }) {
+function MyTeamsModal({ pending, setPending, onSave, onClose, title = "⭐ Pick Your Favorite Teams", subtitle = "Your teams float to the top of scores and news. Saved to your browser.", saveLabel = "Save My Teams", theme = "dark" }) {
   const toggle = (id) => {
     const next = new Set(pending);
     if (next.has(id)) next.delete(id); else next.add(id);
     setPending(next);
   };
   return (
-    <div onClick={e => e.target === e.currentTarget && onClose()}
+    <div data-theme={theme} onClick={e => e.target === e.currentTarget && onClose()}
       style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.82)", zIndex:9999,
         display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
       <div style={{ background:"var(--bg-content)", border:"1px solid var(--border)", borderTop:"3px solid #f0b429",
